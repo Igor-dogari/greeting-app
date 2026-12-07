@@ -26,4 +26,7 @@ test('greets the visitor and reacts to name input and language switch', async ({
   // The API counted our greeting request
   const stats = await page.request.get('http://localhost:3000/greetings/stats');
   expect((await stats.json()).total).toBeGreaterThanOrEqual(1);
+
+  // The live Socket.IO ticker shows the persisted SQLite total
+  await expect(page.locator('.live-stats')).toContainText(/📡 [1-9]\d*/);
 });

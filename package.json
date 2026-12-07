@@ -20,6 +20,7 @@
     "@angular/platform-browser": "^22.3.0",
     "@angular/router": "^22.3.0",
     "rxjs": "~7.8.0",
+    "socket.io-client": "^4.8.4",
     "tslib": "^2.3.0"
   },
   "devDependencies": {
@@ -29,8 +30,8 @@
     "@playwright/test": "^1.65.2",
     "happy-dom": "^21.0.4",
     "typescript": "~6.0.2",
-    "vitest": "5.1.2",
-    "vite-plus": "1.9.0"
+    "vite-plus": "1.9.0",
+    "vitest": "5.1.2"
   },
   "overrides": {
     "vite": "npm:@voidzero-dev/vite-plus-core@8.4.0",

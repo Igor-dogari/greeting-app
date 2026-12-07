@@ -16,6 +16,15 @@
 
     <p class="api-status">{{ apiStatus() }}</p>
 
+    @if (liveStats(); as stats) {
+      <p class="live-stats">
+        📡 {{ stats.total }} greetings served
+        @for (row of stats.recent; track $index) {
+          <span class="recent-item">{{ row.name }} · {{ row.greeting }}</span>
+        }
+      </p>
+    }
+
     <label class="name-field">
       <span>What's your name?</span>
       <input
