@@ -30,10 +30,7 @@ export class ChatService {
 
   readonly messages = signal<ChatMessage[]>([]);
   /** The most recent message in the conversation, or null when empty. */
-  readonly lastMessage = computed<ChatMessage | null>(() => {
-    const list = this.messages();
-    return list.length > 0 ? list[list.length - 1] : null;
-  });
+  readonly lastMessage = computed<ChatMessage | null>(() => this.messages().at(-1) ?? null);
   readonly users = signal<ChatUser[]>([]);
   readonly connected = signal(false);
   readonly typingNames = signal<string[]>([]);
