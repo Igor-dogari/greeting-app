@@ -6,8 +6,9 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test": "vp test run",
+    "test:e2e": "playwright test",
+    "prepare": "vp config"
   },
   "private": true,
   "packageManager": "npm@11.21.3",
@@ -27,8 +28,12 @@
     "@angular/compiler-cli": "^22.3.0",
     "@playwright/test": "^1.65.2",
     "happy-dom": "^21.0.4",
-    "prettier": "^3.8.1",
     "typescript": "~6.0.2",
-    "vitest": "^5.1.2"
+    "vitest": "5.1.2",
+    "vite-plus": "1.9.0"
+  },
+  "overrides": {
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.0",
+    "vitest": "5.1.2"
   }
 }
