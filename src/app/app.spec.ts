@@ -1,4 +1,8 @@
 import { describe, it, expect, afterEach } from 'vite-plus/test';
+import '@angular/compiler'; // enables the JIT fallback for partially-compiled library services (BrowserXhr)
+import { Injector, runInInjectionContext } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { of, throwError, Observable } from 'rxjs';
 import { App } from './app';
 
 /**
@@ -14,8 +18,19 @@ describe('App (greetings component)', () => {
     app = undefined;
   });
 
-  function makeApp(): App {
-    app = new App();
+  /**
+   * The component injects HttpClient, so it must be constructed inside an
+   * injection context. We provide a mock HttpClient: by default it fails,
+   * which exercises the local-fallback path.
+   */
+  function makeApp(get?: (url: string) => Observable<unknown>): App {
+    const mock = {
+      get: get ?? (() => throwError(() => new Error('API offline'))),
+    };
+    const injector = Injector.create({
+      providers: [{ provide: HttpClient, useValue: mock }],
+    });
+    app = runInInjectionContext(injector, () => new App());
     return app;
   }
 
@@ -48,7 +63,7 @@ describe('App (greetings component)', () => {
     expect(a['displayName']()).toBe('friend');
   });
 
-  it('switches the greeting language', () => {
+  it('switches the greeting language (local fallback when API is down)', () => {
     const a = makeApp();
     setHour(20); // evening
 
@@ -59,5 +74,11 @@ describe('App (greetings component)', () => {
     const french = a['languages'].find((l) => l.code === 'fr')!;
     a['selectLanguage'](french);
     expect(a['greeting']()).toBe('Bonsoir');
+  });
+
+  it('prefers the greeting served by the NestJS backend', () => {
+    const a = makeApp(() => of({ greeting: 'Salut din server' }));
+    expect(a['greeting']()).toBe('Salut din server');
+    expect(a['apiStatus']()).toContain('connected');
   });
 });

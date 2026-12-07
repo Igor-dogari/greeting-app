@@ -9,8 +9,12 @@
 
     <p class="clock">
       {{ clock() }}
-      <span class="phase-icon">{{ partOfDay() === 'morning' ? '🌅' : partOfDay() === 'afternoon' ? '☀️' : '🌙' }}</span>
+      <span class="phase-icon">{{
+        partOfDay() === 'morning' ? '🌅' : partOfDay() === 'afternoon' ? '☀️' : '🌙'
+      }}</span>
     </p>
+
+    <p class="api-status">{{ apiStatus() }}</p>
 
     <label class="name-field">
       <span>What's your name?</span>
