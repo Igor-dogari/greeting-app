@@ -1,4 +1,4 @@
-import { Component, ElementRef, effect, inject, signal, viewChild } from '@angular/core';
+import { AfterViewChecked, Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { ChatService } from './chat.service';
 
 @Component({
@@ -6,7 +6,7 @@ import { ChatService } from './chat.service';
   templateUrl: './chat-box.html',
   styleUrl: './chat-box.css',
 })
-export class ChatBox {
+export class ChatBox implements AfterViewChecked {
   protected readonly chat = inject(ChatService);
   /** Open/closed state lives in the ChatService signal store, not here. */
   protected readonly open = this.chat.open;
@@ -14,13 +14,21 @@ export class ChatBox {
 
   private listRef = viewChild<ElementRef<HTMLElement>>('list');
 
-  constructor() {
-    // keep the message list pinned to the bottom as new messages arrive
-    effect(() => {
-      this.chat.messages().length;
-      const el = this.listRef()?.nativeElement;
-      if (el) el.scrollTop = el.scrollHeight;
-    });
+  /** Content height of the last checked render, used to detect growth. */
+  private lastContentHeight = 0;
+
+  ngAfterViewChecked(): void {
+    const el = this.listRef()?.nativeElement;
+    if (!el) return;
+
+    // Whenever new content is rendered (a mocked user replied, or the panel
+    // was just opened), pin the view to the bottom so the newest message
+    // is visible. Comparing heights avoids fighting the user's own scrolling
+    // while the content is unchanged.
+    if (el.scrollHeight !== this.lastContentHeight) {
+      this.lastContentHeight = el.scrollHeight;
+      el.scrollTop = el.scrollHeight;
+    }
   }
 
   protected toggle(): void {
