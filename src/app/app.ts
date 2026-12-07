@@ -10,7 +10,7 @@ interface LiveGreeting {
   createdAt: number;
 }
 
-interface Language {
+export interface Language {
   code: string;
   label: string;
   flag: string;
@@ -20,7 +20,11 @@ interface Language {
   hello: string;
 }
 
-const LANGUAGES: Language[] = [
+/**
+ * Offline fallback only — the source of truth for the language table is the
+ * backend (GET /languages), loaded into the `languages` signal at startup.
+ */
+const FALLBACK_LANGUAGES: Language[] = [
   {
     code: 'en',
     label: 'English',
@@ -29,42 +33,6 @@ const LANGUAGES: Language[] = [
     afternoon: 'Good afternoon',
     evening: 'Good evening',
     hello: 'Hello',
-  },
-  {
-    code: 'ro',
-    label: 'Română',
-    flag: '🇲🇩',
-    morning: 'Bună dimineața',
-    afternoon: 'Bună ziua',
-    evening: 'Bună seara',
-    hello: 'Salut',
-  },
-  {
-    code: 'ru',
-    label: 'Русский',
-    flag: '🇷🇺',
-    morning: 'Доброе утро',
-    afternoon: 'Добрый день',
-    evening: 'Добрый вечер',
-    hello: 'Привет',
-  },
-  {
-    code: 'fr',
-    label: 'Français',
-    flag: '🇫🇷',
-    morning: 'Bonjour',
-    afternoon: 'Bon après-midi',
-    evening: 'Bonsoir',
-    hello: 'Salut',
-  },
-  {
-    code: 'es',
-    label: 'Español',
-    flag: '🇪🇸',
-    morning: 'Buenos días',
-    afternoon: 'Buenas tardes',
-    evening: 'Buenas noches',
-    hello: 'Hola',
   },
 ];
 
@@ -78,8 +46,9 @@ export class App implements OnDestroy {
   private readonly http = inject(HttpClient);
   private readonly api = 'http://localhost:3000';
 
-  protected readonly languages = LANGUAGES;
-  protected readonly lang = signal<Language>(LANGUAGES[0]);
+  /** Language table served by the backend; starts with the offline fallback. */
+  protected readonly languages = signal<Language[]>(FALLBACK_LANGUAGES);
+  protected readonly lang = signal<Language>(FALLBACK_LANGUAGES[0]);
   protected readonly name = signal('');
   protected readonly now = signal(new Date());
   /** Greeting text served by the NestJS backend; null until/unless the API answers. */
@@ -92,8 +61,22 @@ export class App implements OnDestroy {
   private timer = setInterval(() => this.now.set(new Date()), 1000);
 
   constructor() {
+    this.loadLanguages();
     this.fetchServerGreeting();
     this.connectSocket();
+  }
+
+  /** The language table comes from the backend — it is the single source of truth. */
+  private loadLanguages(): void {
+    this.http.get<Language[]>(`${this.api}/languages`).subscribe({
+      next: (langs) => {
+        if (!Array.isArray(langs) || langs.length === 0) return;
+        this.languages.set(langs);
+        // keep the user's current language if it still exists in the table
+        this.lang.update((cur) => langs.find((l) => l.code === cur.code) ?? langs[0]);
+      },
+      error: () => undefined, // backend offline — keep the fallback table
+    });
   }
 
   ngOnDestroy(): void {

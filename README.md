@@ -7,7 +7,7 @@ live stats over Socket.IO, and falls back gracefully to local logic when the API
 ## Features
 
 - 👋 Time-of-day greetings (morning / afternoon / evening)
-- 🌍 Five languages: English, Română, Русский, Français, Español
+- 🌍 Five languages: English, Română, Русский, Français, Español — the language table is served by the backend (`GET /languages`), not hardcoded in the frontend
 - 📡 Live ticker — total greetings served plus the 5 most recent, pushed over WebSockets
 - 💬 Group chatbox — chat with four mocked users (Aria 🦊, Bruno 🐻, Chichi 🐸, Dmitri 🤖) over Socket.IO, with typing indicators and SQLite-persisted history
 - 🟢 API status indicator; offline fallback to client-side greeting logic

@@ -3,7 +3,44 @@ import '@angular/compiler'; // enables the JIT fallback for partially-compiled l
 import { Injector, runInInjectionContext } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { of, throwError, Observable } from 'rxjs';
-import { App } from './app';
+import { App, type Language } from './app';
+
+/** Stand-in for the language table the backend serves at GET /languages. */
+const LANG_FIXTURE: Language[] = [
+  {
+    code: 'en',
+    label: 'English',
+    flag: '🇬🇧',
+    morning: 'Good morning',
+    afternoon: 'Good afternoon',
+    evening: 'Good evening',
+    hello: 'Hello',
+  },
+  {
+    code: 'ro',
+    label: 'Română',
+    flag: '🇲🇩',
+    morning: 'Bună dimineața',
+    afternoon: 'Bună ziua',
+    evening: 'Bună seara',
+    hello: 'Salut',
+  },
+  {
+    code: 'fr',
+    label: 'Français',
+    flag: '🇫🇷',
+    morning: 'Bonjour',
+    afternoon: 'Bon après-midi',
+    evening: 'Bonsoir',
+    hello: 'Salut',
+  },
+];
+
+/** Mock that serves the language fixture for /languages and fails everything else. */
+function languagesThenOffline(): (url: string) => Observable<unknown> {
+  return (url) =>
+    url.includes('/languages') ? of(LANG_FIXTURE) : throwError(() => new Error('API offline'));
+}
 
 /**
  * Unit tests for the greetings component logic (signals + computed).
@@ -63,17 +100,27 @@ describe('App (greetings component)', () => {
     expect(a['displayName']()).toBe('friend');
   });
 
-  it('switches the greeting language (local fallback when API is down)', () => {
-    const a = makeApp();
+  it('switches the greeting language using the backend language table', () => {
+    const a = makeApp(languagesThenOffline());
     setHour(20); // evening
 
-    const romanian = a['languages'].find((l) => l.code === 'ro')!;
+    // the table came from the backend, not from a hardcoded constant
+    expect(a['languages']()).toHaveLength(3);
+
+    const romanian = a['languages']().find((l) => l.code === 'ro')!;
     a['selectLanguage'](romanian);
     expect(a['greeting']()).toBe('Bună seara');
 
-    const french = a['languages'].find((l) => l.code === 'fr')!;
+    const french = a['languages']().find((l) => l.code === 'fr')!;
     a['selectLanguage'](french);
     expect(a['greeting']()).toBe('Bonsoir');
+  });
+
+  it('falls back to English when the language table cannot be loaded', () => {
+    const a = makeApp(); // every request fails → offline fallback
+    expect(a['languages']().map((l) => l.code)).toEqual(['en']);
+    setHour(10);
+    expect(a['greeting']()).toBe('Good morning');
   });
 
   it('prefers the greeting served by the NestJS backend', () => {
