@@ -1,59 +1,46 @@
-# GreetingApp
+# Greetings — Angular frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+A real-time greetings web app built with **Angular 22** on the **Vite+** toolchain.
+It talks to the companion NestJS backend (`~/Projects/greeting-api`) for greetings and
+live stats over Socket.IO, and falls back gracefully to local logic when the API is offline.
 
-## Development server
+## Features
 
-To start a local development server, run:
+- 👋 Time-of-day greetings (morning / afternoon / evening)
+- 🌍 Five languages: English, Română, Русский, Français, Español
+- 📡 Live ticker — total greetings served plus the 5 most recent, pushed over WebSockets
+- 🟢 API status indicator; offline fallback to client-side greeting logic
 
-```bash
-ng serve
-```
+## Requirements
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+- Node.js ≥ 26 (installed at `~/.local/node`)
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Getting started
 
 ```bash
-ng generate --help
+npm install        # once
+npm start          # dev server → http://localhost:4200
 ```
 
-## Building
+Start the backend (`cd ~/Projects/greeting-api && npm run start:dev`) to enable the
+API status line, the live ticker, and server-served greetings. The frontend works
+without it, using local greeting logic.
 
-To build the project run:
+## Scripts
 
-```bash
-ng build
-```
+| Command            | What it does                                                            |
+| ------------------ | ----------------------------------------------------------------------- |
+| `npm start`        | Dev server with hot reload on http://localhost:4200                     |
+| `npm run build`    | Production build                                                        |
+| `npm test`         | Unit tests (`vp test run`, happy-dom environment)                       |
+| `npm run test:e2e` | Playwright end-to-end tests (system Chrome; needs both servers running) |
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+## Architecture
 
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- `src/app/app.ts` — standalone, zoneless component; all state via signals
+  (`lang`, `name`, `serverGreeting`, `liveStats`), derived values via `computed`
+- `src/app/app.html` / `app.css` — template and glassmorphism styling
+- `e2e/greeting.spec.ts` — Playwright spec covering the API health check,
+  name input, language switching, and the WebSocket live ticker
+- Vite+ provides the dev server, Oxfmt formatting (enforced by a pre-commit
+  git hook via `vp check --fix`), and the test runner
