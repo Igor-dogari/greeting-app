@@ -26,8 +26,12 @@ test('chatbox exchanges messages with the mocked users', async ({ page }) => {
     .poll(async () => page.locator('.msg').count(), { timeout: 15000 })
     .toBeGreaterThan(baseline);
 
-  // replies are persisted: reloading keeps the conversation
+  // persistence: a reload keeps BOTH the conversation and the open chat panel
+  // (open state lives in localStorage, so no click is needed after reload)
   await page.reload();
-  await page.getByRole('button', { name: 'Open chat' }).click();
+  await expect(page.locator('.chat-panel')).toBeVisible();
   await expect(page.locator('.msg.you').last()).toContainText(unique);
+
+  // the test intentionally ends with the chat box open — the app remembers it
+  await expect(page.locator('.chat-fab')).toHaveAttribute('aria-label', 'Close chat');
 });

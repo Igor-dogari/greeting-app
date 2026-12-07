@@ -8,6 +8,7 @@
     "watch": "ng build --watch --configuration development",
     "test": "vp test run",
     "test:e2e": "playwright test",
+    "test:e2e:chat-headed": "playwright test e2e/chat.spec.ts --headed",
     "prepare": "vp config"
   },
   "private": true,
