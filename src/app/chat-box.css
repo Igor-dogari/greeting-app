@@ -1,15 +1,32 @@
 :host {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.chat-dock {
   position: fixed;
   right: 1.25rem;
   bottom: 1.25rem;
   z-index: 50;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.fab-preview {
+  max-width: 240px;
+  padding: 0.4rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(20, 20, 40, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(242, 242, 250, 0.85);
+  font-size: 0.78rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
 }
 
 .chat-fab {
-  position: fixed;
-  right: 1.25rem;
-  bottom: 1.25rem;
   width: 3.4rem;
   height: 3.4rem;
   border-radius: 50%;

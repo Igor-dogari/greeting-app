@@ -43,7 +43,9 @@ without it, using local greeting logic.
 - `src/app/app.html` / `app.css` — template and glassmorphism styling
 - `src/app/chat-box.ts` + `src/app/chat.service.ts` — floating group chatbox;
   messages arrive over Socket.IO (`chat:message`, `chat:typing`), history seeded
-  from `GET /chat/messages`
+  from `GET /chat/messages`. The service is the signal store: open/closed state,
+  messages, typing indicators, and a `lastMessage` computed that drives the
+  collapsed-dock preview
 - `e2e/greeting.spec.ts` — Playwright spec covering the API health check,
   name input, language switching, and the WebSocket live ticker
 - `e2e/chat.spec.ts` — Playwright spec covering the chatbox: open panel, send a

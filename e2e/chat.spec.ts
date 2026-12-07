@@ -26,10 +26,17 @@ test('chatbox exchanges messages with the mocked users', async ({ page }) => {
     .poll(async () => page.locator('.msg').count(), { timeout: 15000 })
     .toBeGreaterThan(baseline);
 
+  // closing the panel leaves a "last message" preview on the dock
+  await page.locator('.chat-fab').click();
+  await expect(page.locator('.chat-panel')).toHaveCount(0);
+  await expect(page.locator('.fab-preview')).toContainText(/Aria|Bruno|Chichi|Dmitri|You/);
+
   // persistence: the conversation lives in SQLite, so a reload keeps the messages;
   // the open/closed state is an in-memory signal, so the panel starts closed after reload
   await page.reload();
   await expect(page.locator('.chat-panel')).toHaveCount(0);
+  // the restored history brings the last-message preview back too
+  await expect(page.locator('.fab-preview')).toContainText(/Aria|Bruno|Chichi|Dmitri|You/);
   await page.getByRole('button', { name: 'Open chat' }).click();
   await expect(page.locator('.chat-panel')).toBeVisible();
   await expect(page.locator('.msg.you').last()).toContainText(unique);

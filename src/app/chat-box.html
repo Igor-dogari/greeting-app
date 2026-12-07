@@ -1,14 +1,24 @@
-<button
-  class="chat-fab"
-  (click)="toggle()"
-  [attr.aria-label]="open() ? 'Close chat' : 'Open chat'"
-  title="Group chat"
->
-  💬
-  @if (chat.typingNames().length) {
-    <span class="fab-badge"></span>
+<div class="chat-dock">
+  @if (!open()) {
+    @if (chat.lastMessage(); as last) {
+      <span class="fab-preview" [attr.title]="last.name + ': ' + last.text">
+        {{ last.avatar }} {{ last.name }}: {{ last.text }}
+      </span>
+    }
   }
-</button>
+
+  <button
+    class="chat-fab"
+    (click)="toggle()"
+    [attr.aria-label]="open() ? 'Close chat' : 'Open chat'"
+    title="Group chat"
+  >
+    💬
+    @if (chat.typingNames().length) {
+      <span class="fab-badge"></span>
+    }
+  </button>
+</div>
 
 @if (open()) {
   <section class="chat-panel" aria-label="Group chat">
