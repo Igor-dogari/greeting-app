@@ -1,0 +1,65 @@
+<button
+  class="chat-fab"
+  (click)="toggle()"
+  [attr.aria-label]="open() ? 'Close chat' : 'Open chat'"
+  title="Group chat"
+>
+  💬
+  @if (chat.typingNames().length) {
+    <span class="fab-badge"></span>
+  }
+</button>
+
+@if (open()) {
+  <section class="chat-panel" aria-label="Group chat">
+    <header class="chat-header">
+      <div class="chat-title">
+        <strong>Group chat</strong>
+        <span
+          class="chat-dot"
+          [class.online]="chat.connected()"
+          [attr.title]="chat.connected() ? 'connected' : 'offline'"
+        ></span>
+      </div>
+      <div class="chat-users">
+        @for (u of chat.users(); track u.id) {
+          <span class="chat-user" [attr.title]="u.name">{{ u.avatar }}</span>
+        }
+      </div>
+      <button class="chat-close" (click)="toggle()" aria-label="Close chat">✕</button>
+    </header>
+
+    <div class="chat-list" #list>
+      @for (m of chat.messages(); track $index) {
+        <div class="msg" [class.you]="m.author === 'visitor'">
+          <span class="msg-avatar">{{ m.avatar }}</span>
+          <div class="msg-body">
+            <span class="msg-name">{{ m.name }}</span>
+            <span class="msg-text">{{ m.text }}</span>
+          </div>
+        </div>
+      } @empty {
+        <p class="chat-empty">Say hi to the group 👋</p>
+      }
+    </div>
+
+    @if (chat.typingNames().length) {
+      <p class="chat-typing">
+        {{ chat.typingNames().join(', ') }}
+        {{ chat.typingNames().length > 1 ? 'are' : 'is' }} typing…
+      </p>
+    }
+
+    <footer class="chat-input-row">
+      <input
+        class="chat-input"
+        type="text"
+        placeholder="Message the group…"
+        [value]="draft()"
+        (input)="onInput($event)"
+        (keydown)="onKeydown($event)"
+      />
+      <button class="chat-send" (click)="send()" aria-label="Send message">➤</button>
+    </footer>
+  </section>
+}
