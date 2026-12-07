@@ -16,13 +16,17 @@ export interface ChatUser {
 }
 
 /**
- * Chat state for the group chat with mocked users.
+ * Signal store for the group chat with mocked users.
  * Messages arrive over Socket.IO; history is seeded from the REST API.
- * All state lives in signals, which is what makes the zoneless app update.
+ * All UI state (open/closed, messages, typing, connection) lives in signals,
+ * which is what makes the zoneless app update.
  */
 @Injectable({ providedIn: 'root' })
 export class ChatService {
   private readonly api = 'http://localhost:3000';
+
+  /** Whether the chat panel is open — pure in-memory signal state. */
+  readonly open = signal(false);
 
   readonly messages = signal<ChatMessage[]>([]);
   readonly users = signal<ChatUser[]>([]);
@@ -87,5 +91,9 @@ export class ChatService {
 
   send(text: string): void {
     this.socket?.emit('chat:send', { text });
+  }
+
+  toggleOpen(): void {
+    this.open.update((v) => !v);
   }
 }

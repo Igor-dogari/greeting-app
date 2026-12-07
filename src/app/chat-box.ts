@@ -7,20 +7,10 @@ import { ChatService } from './chat.service';
   styleUrl: './chat-box.css',
 })
 export class ChatBox {
-  /** localStorage key so the chat stays open across reloads and app restarts. */
-  private static readonly OPEN_KEY = 'chat-open';
-
   protected readonly chat = inject(ChatService);
-  protected readonly open = signal(ChatBox.readOpenState());
+  /** Open/closed state lives in the ChatService signal store, not here. */
+  protected readonly open = this.chat.open;
   protected readonly draft = signal('');
-
-  private static readOpenState(): boolean {
-    try {
-      return localStorage.getItem(ChatBox.OPEN_KEY) === 'true';
-    } catch {
-      return false;
-    }
-  }
 
   private listRef = viewChild<ElementRef<HTMLElement>>('list');
 
@@ -34,15 +24,7 @@ export class ChatBox {
   }
 
   protected toggle(): void {
-    this.open.update((v) => {
-      const next = !v;
-      try {
-        localStorage.setItem(ChatBox.OPEN_KEY, String(next));
-      } catch {
-        // storage unavailable — open state simply won't persist
-      }
-      return next;
-    });
+    this.chat.toggleOpen();
   }
 
   protected onInput(event: Event): void {
