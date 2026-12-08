@@ -33,7 +33,9 @@
       </div>
       <div class="chat-users">
         @for (u of chat.users(); track u.id) {
-          <span class="chat-user" [attr.title]="u.name">{{ u.avatar }}</span>
+          <button class="chat-user" [attr.title]="u.name" (click)="chat.openProfile(u.id)">
+            {{ u.avatar }}
+          </button>
         }
       </div>
       <button class="chat-close" (click)="toggle()" aria-label="Close chat">✕</button>
@@ -42,9 +44,21 @@
     <div class="chat-list" #list>
       @for (m of chat.messages(); track $index) {
         <div class="msg" [class.you]="m.author === 'visitor'">
-          <span class="msg-avatar">{{ m.avatar }}</span>
+          <button
+            class="msg-avatar msg-link"
+            [attr.title]="'Profile: ' + m.name"
+            (click)="chat.openProfile(m.author)"
+          >
+            {{ m.avatar }}
+          </button>
           <div class="msg-body">
-            <span class="msg-name">{{ m.name }}</span>
+            <button
+              class="msg-name msg-link"
+              [attr.title]="'Profile: ' + m.name"
+              (click)="chat.openProfile(m.author)"
+            >
+              {{ m.name }}
+            </button>
             <span class="msg-text">{{ m.text }}</span>
           </div>
         </div>

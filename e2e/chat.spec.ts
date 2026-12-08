@@ -7,8 +7,8 @@ test('chatbox exchanges messages with the mocked users', async ({ page }) => {
   await page.getByRole('button', { name: 'Open chat' }).click();
   await expect(page.locator('.chat-panel')).toBeVisible();
 
-  // the mocked users are shown in the header
-  await expect(page.locator('.chat-user')).toHaveCount(4);
+  // every user is shown in the header: four mocked participants plus you
+  await expect(page.locator('.chat-user')).toHaveCount(5);
 
   // helper: is the message list scrolled to the bottom?
   const isScrolledToBottom = () =>

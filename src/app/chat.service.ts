@@ -15,6 +15,21 @@ export interface ChatUser {
   avatar: string;
 }
 
+/** Profile-window payload served by GET /chat/users/:id/profile. */
+export interface UserProfile {
+  id: string;
+  name: string;
+  avatar: string;
+  /** Reply style — mocked participants only; the visitor has none. */
+  style?: string;
+  isVisitor: boolean;
+  messageCount: number;
+  firstSeen: number | null;
+  lastSeen: number | null;
+  /** The user's most recent messages, oldest first. */
+  recentMessages: ChatMessage[];
+}
+
 /**
  * Signal store for the group chat with mocked users.
  * Messages arrive over Socket.IO; history is seeded from the REST API.
@@ -32,6 +47,8 @@ export class ChatService {
   /** The most recent message in the conversation, or null when empty. */
   readonly lastMessage = computed<ChatMessage | null>(() => this.messages().at(-1) ?? null);
   readonly users = signal<ChatUser[]>([]);
+  /** The profile-window payload for the selected user; null when no window is open. */
+  readonly profile = signal<UserProfile | null>(null);
   readonly connected = signal(false);
   readonly typingNames = signal<string[]>([]);
 
@@ -70,6 +87,8 @@ export class ChatService {
   private receive(m: ChatMessage): void {
     this.messages.update((list) => [...list, m].slice(-200));
     this.clearTyping(m.name);
+    // keep an open profile window live when its user speaks
+    if (this.profile()?.id === m.author) void this.openProfile(m.author);
   }
 
   private setTyping(p: { name: string; typing: boolean }): void {
@@ -93,6 +112,18 @@ export class ChatService {
 
   send(text: string): void {
     this.socket?.emit('chat:send', { text });
+  }
+
+  /** Open a user's profile window: their own data comes from the backend. */
+  openProfile(id: string): Promise<void> {
+    return fetch(`${this.api}/chat/users/${encodeURIComponent(id)}/profile`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((p: UserProfile | null) => this.profile.set(p))
+      .catch(() => this.profile.set(null));
+  }
+
+  closeProfile(): void {
+    this.profile.set(null);
   }
 
   toggleOpen(): void {

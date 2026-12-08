@@ -2,6 +2,7 @@ import { Component, OnDestroy, inject, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { io, type Socket } from 'socket.io-client';
 import { ChatBox } from './chat-box';
+import { ChatProfile } from './chat-profile';
 
 interface LiveGreeting {
   name: string;
@@ -38,7 +39,7 @@ const FALLBACK_LANGUAGES: Language[] = [
 
 @Component({
   selector: 'app-root',
-  imports: [ChatBox],
+  imports: [ChatBox, ChatProfile],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })

@@ -1,0 +1,49 @@
+@if (profile(); as p) {
+  <div class="profile-backdrop" (click)="chat.closeProfile()">
+    <section
+      class="profile-window"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="p.name + ' profile'"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="profile-head">
+        <span class="profile-avatar">{{ p.avatar }}</span>
+        <div class="profile-id">
+          <h2 class="profile-name">{{ p.name }}</h2>
+          <span class="profile-badge">{{ p.isVisitor ? "that's you" : p.style }}</span>
+        </div>
+        <button class="profile-close" (click)="chat.closeProfile()" aria-label="Close profile">
+          ✕
+        </button>
+      </header>
+
+      <dl class="profile-stats">
+        <div>
+          <dt>Messages</dt>
+          <dd class="profile-count">{{ p.messageCount }}</dd>
+        </div>
+        <div>
+          <dt>First seen</dt>
+          <dd>{{ formatTime(p.firstSeen) }}</dd>
+        </div>
+        <div>
+          <dt>Last seen</dt>
+          <dd>{{ formatTime(p.lastSeen) }}</dd>
+        </div>
+      </dl>
+
+      <h3 class="profile-recent-title">Recent messages</h3>
+      <ul class="profile-recent">
+        @for (m of p.recentMessages; track $index) {
+          <li>
+            <span class="profile-recent-text">{{ m.text }}</span>
+            <span class="profile-recent-time">{{ formatTime(m.createdAt) }}</span>
+          </li>
+        } @empty {
+          <li class="profile-recent-empty">No messages yet</li>
+        }
+      </ul>
+    </section>
+  </div>
+}

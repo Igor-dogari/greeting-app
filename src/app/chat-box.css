@@ -210,3 +210,30 @@
   cursor: pointer;
   font-size: 1rem;
 }
+
+/* Author surfaces that open a user's profile window */
+.chat-user,
+.msg-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.chat-user {
+  font: inherit;
+  line-height: 1;
+  transition: transform 0.1s ease;
+}
+
+.chat-user:hover {
+  transform: scale(1.2);
+}
+
+.msg-link {
+  text-align: left;
+}
+
+.msg-link:hover {
+  text-decoration: underline;
+}
