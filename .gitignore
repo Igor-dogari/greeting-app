@@ -43,3 +43,6 @@ __screenshots__/
 .DS_Store
 Thumbs.db
 .vitest/
+
+# TypeScript incremental build artifacts
+*.tsbuildinfo
